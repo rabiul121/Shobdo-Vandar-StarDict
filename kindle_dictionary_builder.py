@@ -24,6 +24,11 @@ from concurrent.futures import ProcessPoolExecutor
 from xml.parsers import expat
 from xml.sax.saxutils import escape as xml_escape
 
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
+if hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8', errors='backslashreplace')
+
 import bangla_merge
 import entry_layout
 

@@ -4,6 +4,10 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+import bangla_merge
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -31,7 +35,8 @@ class TestMergedBangla(unittest.TestCase):
         conn.commit()
         builder._build_master_lexicon_impl(conn)
         rows = merged_rows(conn, fix_spelling, builder.extract_bangla_pos,
-                           builder.BanglaMorphologyEngine.generate_inflections, builder.common_verb_forms())
+                           builder.BanglaMorphologyEngine.generate_inflections, builder.common_verb_forms(),
+                           include_ortho=False)
         layout = EntryLayout('bn', db)
         entries = {}
         for lemma, senses, forms in rows:

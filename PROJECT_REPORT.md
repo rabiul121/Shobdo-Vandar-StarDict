@@ -4,7 +4,7 @@
 **Date:** 2026-12-26
 **Repository:** `C:\Users\robi\Desktop\Shobdo-Vandar-StarDict`
 **Branch:** `main` (clean working tree)
-**Latest release:** v1.7.1 (2026-12-26)
+**Latest release:** v1.8.0 (2026-12-26)
 
 ---
 
@@ -15,7 +15,7 @@
 | Dictionary | Direction | Entries | File size |
 |---|---|---|---|
 | English → Bangla | `en-bn` | 93,960 | ~13.9 MB |
-| Bangla → English + Bangla | `bn` | 88,481 | ~13.8 MB |
+| Bangla → English + Bangla + Ortho | `bn` | 100,181 | ~26.4 MB |
 
 Users install the `.mobi` files on a Kindle (copy into `documents/dictionaries/`, then activate in **Settings → Language & Dictionaries → Dictionaries**), and can tap any word in a book to read its meaning without leaving the page. The Bangla dictionary shows the English meaning first, then the Bangla definition — one file replaces the two separate files that earlier versions required.
 
@@ -103,8 +103,8 @@ kindlegen dict.opf -dont_append_source -gen_ff_mobi7 -o Shobdo_Vandar_<dir>_v<ve
 | `entry_layout.py` | Renders Kindle lookup-page XHTML for all four directions (`en-bn`, `bn-en`, `bn`, `bn-bn`); includes Bangla definition parsing, origin/phrase/related-word handling, front matter, and source credits. |
 | `check_dictionaries.py` | Verifies compiled `.mobi` files: parses INDX/inflection index, checks that tapped inflected words reach the right headword. |
 | `version_manager.py` | Semantic versioning: show/validate/notes/bump, updates `version.json` and `CHANGELOG.md`, git commit + tag. |
-| `version.json` | Current version: `1.7.1`. |
-| `CHANGELOG.md` | Keep-a-Changelog log from v1.0.0 to v1.7.1. |
+| `version.json` | Current version: `1.8.0`. |
+| `CHANGELOG.md` | Keep-a-Changelog log from v1.0.0 to v1.8.0. |
 | `LICENSE` | MIT licence for the code; third-party data attribution and compliance rules for adding raw dictionaries. |
 | `README.md` | Full user-facing docs: download/install, features per version, source table, architecture, how it works, local development (macOS/Windows/Linux). |
 | `.gitignore` | Python bytecode, `.DS_Store`, `lexicon.db`, `*.log`, `/build/`, installer files, `/.kindlegen/`. |
@@ -180,7 +180,7 @@ Two `.mobi` files are produced:
 4. "IN ENGLISH" — WordNet senses with examples, similar words, opposites
 5. "form of" — base word for inflected headwords
 
-**Bangla → English + Bangla (`bn`):** 88,481 entries, ~13.8 MB. A tap shows:
+**Bangla → English + Bangla + Ortho (`bn`):** 100,181 entries, ~26.4 MB. A tap shows:
 1. Headword + pronunciation
 2. English meaning first (from Wiktionary/other sources), then "বাংলা অর্থ" (Bangla definition)
 3. Word type, numbered senses, origin (উৎস), phrases (বাগধারা ও প্রয়োগ), related words (সম্পর্কিত শব্দ)
@@ -197,7 +197,7 @@ Kindle index: every headword gets `idx:infl`/`idx:iform` entries so inflected fo
 3. The `release` job runs on macOS-15-Intel: unit tests → `build-dictionaries` composite action (builds both mobis, runs `check_dictionaries.py`) → extracts changelog notes via `version_manager.py notes` → publishes a GitHub Release with both `.mobi` files.
 4. The website's download buttons point at the latest release assets via the GitHub Releases API, with static fallbacks.
 
-v1.7.1 (current, 2026-12-26) is the same words as v1.7.0 but much smaller files (dropped the unread source zip) and faster builds. v1.7.0 introduced the merged Bangla dictionary, fuller English lookup pages, Wiktionary Bangla→English meanings, and covers/how-to-read pages.
+v1.8.0 (2026-12-26) unifies the existing dictionaries with 45,630 ortho Bangla headwords and their alias forms. v1.7.1 was the same words as v1.7.0 but much smaller files (dropped the unread source zip) and faster builds. v1.7.0 introduced the merged Bangla dictionary, fuller English lookup pages, Wiktionary Bangla→English meanings, and covers/how-to-read pages.
 
 ---
 
@@ -214,7 +214,7 @@ v1.7.1 (current, 2026-12-26) is the same words as v1.7.0 but much smaller files 
 
 ## 7. Verification
 
-The project unit suite passes. The StarDict exporter was run on the 427 MB master lexicon and produced 205,449 EN-BN index entries and 3,846,579 BN-EN-BN index entries. The plain and gzip `.dict`/`.idx` files and `.ifo` headers are present under `stardict/`.
+The project unit suite passes. The StarDict exporter was run on the 427 MB master lexicon and produced 205,449 EN-BN index entries. The unified BN-EN-BN build adds the 46,268 unique ortho definition blocks and their 3,149,279 ortho aliases, producing 100,182 headwords and 6,239,855 total index entries. The plain and gzip `.dict`/`.idx` files and `.ifo` headers are present under `stardict/`.
 
 ---
 

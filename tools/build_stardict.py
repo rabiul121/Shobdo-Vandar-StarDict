@@ -10,7 +10,7 @@ and any other StarDict-capable reader.
 Produces two dictionaries, identical to the released MOBI files:
 
   stardict/shoddo_vandar_en-bn/   ->  English to Bangla  (en-bn, 93,960 headwords)
-  stardict/shoddo_vandar_bn/      ->  Bangla to English + Bangla (merged bn, 88,481 headwords)
+  stardict/bn-en/                 ->  Bangla to English + Bangla + Ortho
 
 Each dictionary emits:
   *.ifo    - text header (StarDict v2.4.2, matching the working ortho reference format)
@@ -47,6 +47,7 @@ import sqlite3
 import struct
 import sys
 import unicodedata
+import argparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root
 sys.path.insert(0, ROOT)                                            # entry_layout, bangla_merge, ...
@@ -141,7 +142,7 @@ def _make_entry_html(lemma, head, body):
     return ''.join(parts)
 
 
-def build_direction(direction, output_name, bookname, description, conn):
+def build_direction(direction, output_name, bookname, description, conn, include_ortho=True):
     """Render every headword of `direction` into one StarDict dictionary,
     plus inflection-alias index entries that point at headword definitions."""
     layout = entry_layout.EntryLayout(direction, DB_NAME)
@@ -157,6 +158,10 @@ def build_direction(direction, output_name, bookname, description, conn):
             pairs.append((lemma, head, body))
             if (n + 1) % 20000 == 0:
                 print(f"  [{direction}] rendered {n + 1:,} headwords...")
+
+    ortho_aliases = []
+    if direction == 'bn' and include_ortho:
+        pairs, ortho_aliases = add_ortho_to_bn_pairs(pairs)
     else:
         cur = conn.execute(
             "SELECT lemma, senses_json FROM master_lexicon "
@@ -216,6 +221,15 @@ def build_direction(direction, output_name, bookname, description, conn):
             alias_map[alias_nfc] = headword_map[word]
             alias_count += 1
 
+    if ortho_aliases:
+        for alias, lemma in ortho_aliases:
+            if alias in headword_map or alias in alias_map:
+                continue
+            lemma = unicodedata.normalize('NFC', lemma)
+            if lemma in headword_map:
+                alias_map[alias] = headword_map[lemma]
+                alias_count += 1
+
     # ---- merge headwords + aliases, write .idx --------------------------
     all_records = []
     for word, (offset, size) in headword_map.items():
@@ -273,7 +287,108 @@ def generate_inflection_aliases(lemma, pos, direction):
     return aliases
 
 
+_ORTHO_INDEX = os.path.join(ROOT, 'ortho', 'ortho.idx')
+_ORTHO_DICT = os.path.join(ROOT, 'ortho', 'ortho.dict')
+
+
+def _clean_ortho_headword(value):
+    value = re.sub(r'<span[^>]*class=["\']homograph-sup["\'][^>]*>.*?</span>', '', value, flags=re.S)
+    value = re.sub(r'<[^>]+>', '', value)
+    value = _html.unescape(value).strip()
+    return ''.join(ch for ch in value if ch not in '¹²³⁴⁵⁶⁷⁸⁹⁰').strip()
+
+
+def load_ortho_entries():
+    """Load unique ortho definitions and alias words from its StarDict files."""
+    if not os.path.exists(_ORTHO_INDEX) or not os.path.exists(_ORTHO_DICT):
+        raise FileNotFoundError("ortho/ortho.idx and ortho/ortho.dict are required")
+
+    with open(_ORTHO_INDEX, 'rb') as f:
+        idx_data = f.read()
+    with open(_ORTHO_DICT, 'rb') as f:
+        dict_data = f.read()
+
+    unique = {}
+    aliases = []
+    pos = 0
+    while pos < len(idx_data):
+        word_end = idx_data.find(b'\0', pos)
+        if word_end < 0:
+            raise ValueError("Malformed ortho .idx: missing word terminator")
+        alias = idx_data[pos:word_end].decode('utf-8')
+        off, size = struct.unpack('>II', idx_data[word_end + 1:word_end + 9])
+        pos = word_end + 9
+        if off + size > len(dict_data):
+            raise ValueError("Malformed ortho .idx: definition offset outside .dict")
+
+        key = (off, size)
+        if key not in unique:
+            definition = dict_data[off:off + size].decode('utf-8')
+            match = re.search(r'<div class=["\']headword["\']>(.*?)</div>', definition, re.S)
+            lemma = _clean_ortho_headword(match.group(1)) if match else alias
+            if not lemma:
+                lemma = alias
+            lemma = unicodedata.normalize('NFC', lemma)
+            unique[key] = (lemma, definition)
+        else:
+            lemma = unique[key][0]
+        aliases.append((unicodedata.normalize('NFC', alias), lemma))
+
+    entries = {}
+    for lemma, definition in unique.values():
+        entries.setdefault(lemma, definition)
+    return entries, aliases
+
+
+def merge_ortho_definition(existing_body, ortho_definition):
+    definition = re.sub(
+        r'<div class=["\']headword["\'][^>]*>.*?</div>\s*',
+        '', ortho_definition, count=1, flags=re.S)
+    if not definition.strip():
+        return existing_body
+    return (
+        existing_body
+        + '<hr class="ortho-divider"/>'
+        + '<div class="ortho-entry">'
+        + definition
+        + '</div>'
+    )
+
+
+def add_ortho_to_bn_pairs(pairs):
+    ortho_entries, ortho_aliases = load_ortho_entries()
+    pair_by_lemma = {unicodedata.normalize('NFC', lemma): (lemma, head, body)
+                     for lemma, head, body in pairs}
+
+    for lemma, ortho_definition in ortho_entries.items():
+        lemma = unicodedata.normalize('NFC', lemma)
+        if lemma in pair_by_lemma:
+            original_lemma, head, body = pair_by_lemma[lemma]
+            pair_by_lemma[lemma] = (
+                original_lemma,
+                head,
+                merge_ortho_definition(body, ortho_definition),
+            )
+        else:
+            cleaned = re.sub(
+                r'<div class=["\']headword["\'][^>]*>.*?</div>\s*',
+                '', ortho_definition, count=1, flags=re.S)
+            pair_by_lemma[lemma] = (lemma, '', cleaned)
+
+    pairs = list(pair_by_lemma.values())
+    pairs.sort(key=lambda pair: unicodedata.normalize('NFC', pair[0]))
+    return pairs, ortho_aliases
+
+
 def main():
+    parser = argparse.ArgumentParser(description='Build unified StarDict dictionaries')
+    parser.add_argument(
+        '--no-ortho',
+        action='store_true',
+        help='Build the existing EN-BN and BN-EN-BN dictionaries without ortho entries',
+    )
+    args = parser.parse_args()
+
     if not os.path.exists(DB_NAME):
         sys.exit(f"ERROR: {DB_NAME} not found. Run kindle_dictionary_builder.py first to build it.")
 
@@ -284,19 +399,22 @@ def main():
     n1 = build_direction('en-bn', 'en-bn',
                          'Shobdo Vandar English-Bangla',
                          'English to Bangla (Bengali) dictionary. Headword meaning first, then '
-                         'pronunciation, forms and WordNet senses.', conn)
+                         'pronunciation, forms and WordNet senses.', conn,
+                         include_ortho=not args.no_ortho)
 
     print("Building BN->EN+BN StarDict dictionary ...")
     n2 = build_direction('bn', 'bn-en',
                          'Shobdo Vandar Bangla',
                          'Bangla to English + Bangla dictionary. English meaning first, then the '
-                         'Bangla definition, origin, phrases and related words.', conn)
+                         'Bangla definition, origin, phrases and related words, plus the '
+                         'অর্থ Bangla-to-Bangla dictionary.', conn,
+                         include_ortho=not args.no_ortho)
 
     conn.close()
     print()
     print("Done.")
     print(f"  EN->BN : {n1:,} headwords  -> stardict/en-bn/")
-    print(f"  BN->EN+BN : {n2:,} headwords  -> stardict/bn-en/")
+    print(f"  BN->EN+BN+Ortho : {n2:,} headwords  -> stardict/bn-en/")
     print("Each folder contains .ifo, .dict, .idx plus .dict.dz / .idx.dz gzip copies.")
     print("Inflected forms (e.g. walked) are included as index aliases.")
 

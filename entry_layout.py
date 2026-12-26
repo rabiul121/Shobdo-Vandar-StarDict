@@ -433,7 +433,11 @@ class EntryLayout:
             line = paragraph(f'{kind} <b>{escape(base["lemma"])}</b>: {escape(", ".join(self._english_words(base)))}')
         definitions = []
         for sense in bangla:
-            latin, part = self._bangla_body(lemma, sense) if sense.get('source') == 'MuntashirAkon' else ('', self._meanings([sense]))
+            latin, part = (
+                self._bangla_body(lemma, sense)
+                if sense.get('source') in ('MuntashirAkon', 'Ortho')
+                else ('', self._meanings([sense]))
+            )
             head = head or latin or sense.get('pronunciation', '')
             definitions.append(part)
         if 'bn' in bases:

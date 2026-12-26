@@ -19,23 +19,23 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tahmidxp96/Shobdo-Vandar/releases"><img src="https://img.shields.io/github/v/release/tahmidxp96/Shobdo-Vandar?style=flat-square&label=release&labelColor=14205f&color=ffc53d" alt="Latest release"></a>
-  <a href="https://github.com/tahmidxp96/Shobdo-Vandar/releases"><img src="https://img.shields.io/github/downloads/tahmidxp96/Shobdo-Vandar/total?style=flat-square&labelColor=14205f&color=ffc53d" alt="Total downloads"></a>
+  <a href="https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases"><img src="https://img.shields.io/github/v/release/rabiul121/Shobdo-Vandar-StarDict?style=flat-square&label=release&labelColor=14205f&color=ffc53d" alt="Latest release"></a>
+  <a href="https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases"><img src="https://img.shields.io/github/downloads/rabiul121/Shobdo-Vandar-StarDict/total?style=flat-square&labelColor=14205f&color=ffc53d" alt="Total downloads"></a>
 </p>
 
 ## Download
 
 <p align="center">
-  <a href="https://github.com/tahmidxp96/Shobdo-Vandar/releases/download/v1.7.1/Shobdo_Vandar_en-bn_v1.7.1.mobi"><img src="docs/assets/download-en-bn.png" alt="Download English to Bangla" width="48%"></a>
-  <a href="https://github.com/tahmidxp96/Shobdo-Vandar/releases/download/v1.7.1/Shobdo_Vandar_bn_v1.7.1.mobi"><img src="docs/assets/download-bn.png" alt="Download Bangla to English and Bangla" width="48%"></a>
+  <a href="https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.8.0/Shobdo_Vandar_en-bn_v1.8.0.mobi"><img src="docs/assets/download-en-bn.png" alt="Download English to Bangla" width="48%"></a>
+  <a href="https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.8.0/Shobdo_Vandar_bn_v1.8.0.mobi"><img src="docs/assets/download-bn.png" alt="Download Bangla to English and Bangla" width="48%"></a>
 </p>
 
 | Dictionary | Entries | Reading |
 | :--- | ---: | :--- |
-| [English → Bangla](https://github.com/tahmidxp96/Shobdo-Vandar/releases/download/v1.7.1/Shobdo_Vandar_en-bn_v1.7.1.mobi) | 93,960 | English books, with meanings in Bangla |
-| [Bangla → English + Bangla](https://github.com/tahmidxp96/Shobdo-Vandar/releases/download/v1.7.1/Shobdo_Vandar_bn_v1.7.1.mobi) | 88,481 | Bangla books, with the English meaning first and the Bangla definition below |
+| [English → Bangla](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.8.0/Shobdo_Vandar_en-bn_v1.8.0.mobi) | 93,960 | English books, with meanings in Bangla |
+| [Bangla → English + Bangla](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.8.0/Shobdo_Vandar_bn_v1.8.0.mobi) | 100,181 | Bangla books, with English meanings and unified Bangla/Ortho definitions |
 
-v1.7.1 has the same words as v1.7.0 in much smaller files: 13.9 MB for English–Bangla and 13.8 MB for Bangla, down from 19.3 and 32.6 MB. Older versions are on the [releases page](https://github.com/tahmidxp96/Shobdo-Vandar/releases).
+v1.8.0 unifies the existing dictionaries with 45,630 ortho Bangla headwords. The BN Kindle dictionary now has 100,181 headwords (up from 88,481), and includes English meanings plus Bangla and Ortho definitions. Older versions are on the [releases page](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases).
 
 ## Install
 
@@ -155,15 +155,15 @@ Besides the Kindle `.mobi` files, the repository contains StarDict versions for 
 | Folder | Dictionary | Headwords | Index entries |
 | :--- | :--- | ---: | ---: |
 | `stardict/en-bn/` | English → Bangla | 93,960 | 205,449 |
-| `stardict/bn-en/` | Bangla → English + Bangla | 88,481 | 3,846,579 |
+| `stardict/bn-en/` | Bangla → English + Bangla + Ortho | 100,182 | 6,239,855 |
 
 Each folder holds `shoddo_vandar_<dir>.ifo`, `.dict`, `.idx` (plus `.dict.dz` / `.idx.dz` gzip copies) for KOReader and other StarDict readers. The `.ifo` matches the standard StarDict 2.4.2 header; the `.idx` records are `word\0` + 4-byte big-endian offset + size.
 
 StarDict release assets:
 
-- [English → Bangla](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.7.1/Shobdo_Vandar_StarDict_EN-BN_v1.7.1.zip)
-- [Bangla → English + Bangla](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.7.1/Shobdo_Vandar_StarDict_BN-EN-BN_v1.7.1.zip)
-- [Combined package](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.7.1/Shobdo_Vandar_StarDict_v1.7.1.zip)
+- [English → Bangla](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.8.0/Shobdo_Vandar_StarDict_EN-BN_v1.8.0_Unified.zip)
+- [Bangla → English + Bangla + Ortho](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.8.0/Shobdo_Vandar_StarDict_BN-EN-BN_v1.8.0_Unified.zip)
+- [Combined package](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.8.0/Shobdo_Vandar_StarDict_v1.8.0_Unified.zip)
 
 To rebuild them from `lexicon.db` (built by `python3 kindle_dictionary_builder.py`):
 

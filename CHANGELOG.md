@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-26
+
+### Added
+- Unified the Bangla dictionary with the 45,630-headword ortho Bangla-to-Bangla dictionary.
+- Added the `অর্থ` monolingual entries and their existing inflection/variation aliases to the BN Kindle and StarDict dictionaries.
+- Added a 1.8.0 Kindle build with 100,181 unified Bangla headwords.
+- Added separate and combined unified StarDict ZIP packages for EN-BN and BN-EN-BN.
+
+### Changed
+- Updated the BN dictionary lookup index to include ortho-only headwords and alias forms.
+- Updated build and release documentation for the unified dictionary versions.
+
+---
+
 ## [1.7.1] - 2026-12-26
 
 The words and lookup pages are the same as in v1.7.0. If you install it, delete the v1.7.0 files from your Kindle and choose the new ones in its dictionary settings.

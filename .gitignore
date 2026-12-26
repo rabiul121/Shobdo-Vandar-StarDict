@@ -26,6 +26,10 @@ Thumbs.db
 # Generated StarDict packages (published in GitHub Releases)
 /stardict/
 
+# Downloaded Kindle binaries and generated dictionaries
+/kindle_dictionary/
+/kindlegen.exe
+
 # Temporary installer files
 *.pkg
 *.dmg

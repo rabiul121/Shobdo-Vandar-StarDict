@@ -9,11 +9,67 @@ also a form of a word that has it, an 'en-base' or 'bn-base' sense names that wo
 meanings: Kindle opens the entry of an exact match, so পাহাড়ে with a Bangla entry only would no longer lead to "hill".
 """
 import json
+import os
+import re
+import html
+import struct
+import unicodedata
 
 SIDES = {'bn-en': 'en', 'bn-bn': 'bn'}
 
+ROOT = os.path.dirname(os.path.abspath(__file__))
+ORTHO_INDEX = os.path.join(ROOT, 'ortho', 'ortho.idx')
+ORTHO_DICT = os.path.join(ROOT, 'ortho', 'ortho.dict')
 
-def merged_rows(conn, spelling_key, definition_pos, inflect, verb_forms):
+
+def _clean_ortho_headword(value):
+    value = re.sub(r'<span[^>]*class=["\']homograph-sup["\'][^>]*>.*?</span>', '', value, flags=re.S)
+    value = re.sub(r'<[^>]+>', '', value)
+    value = html.unescape(value).strip()
+    return ''.join(ch for ch in value if ch not in '¹²³⁴⁵⁶⁷⁸⁹⁰').strip()
+
+
+def load_ortho_entries():
+    """Loads unique Ortho definitions and its existing alias index."""
+    if not os.path.exists(ORTHO_INDEX) or not os.path.exists(ORTHO_DICT):
+        return {}, {}
+
+    with open(ORTHO_INDEX, 'rb') as f:
+        index = f.read()
+    with open(ORTHO_DICT, 'rb') as f:
+        dictionary = f.read()
+
+    unique = {}
+    aliases = {}
+    pos = 0
+    while pos < len(index):
+        end = index.find(b'\0', pos)
+        if end < 0:
+            raise ValueError('Malformed ortho.idx: missing word terminator')
+        alias = unicodedata.normalize('NFC', index[pos:end].decode('utf-8'))
+        offset, size = struct.unpack('>II', index[end + 1:end + 9])
+        pos = end + 9
+        if offset + size > len(dictionary):
+            raise ValueError('Malformed ortho.idx: definition outside .dict')
+
+        key = (offset, size)
+        if key not in unique:
+            definition = dictionary[offset:offset + size].decode('utf-8')
+            match = re.search(r'<div class=["\']headword["\']>(.*?)</div>', definition, re.S)
+            lemma = _clean_ortho_headword(match.group(1)) if match else alias
+            lemma = unicodedata.normalize('NFC', lemma)
+            unique[key] = (lemma, definition)
+        else:
+            lemma = unique[key][0]
+        aliases.setdefault(lemma, set()).add(alias)
+
+    entries = {}
+    for lemma, definition in unique.values():
+        entries.setdefault(lemma, definition)
+    return entries, aliases
+
+
+def merged_rows(conn, spelling_key, definition_pos, inflect, verb_forms, include_ortho=True):
     """
     Returns (lemma, senses, inflections) for every headword of either Bangla dictionary, sorted by headword.
 
@@ -42,6 +98,23 @@ def merged_rows(conn, spelling_key, definition_pos, inflect, verb_forms):
             forms = [f for f in forms if f in kept or f not in verb_forms or lemma in verb_forms[f]]
         entry['forms'] = forms
 
+    ortho_entries, ortho_aliases = load_ortho_entries() if include_ortho else ({}, {})
+    for lemma, definition in ortho_entries.items():
+        lemma = spelling_key(lemma)
+        entry = entries.setdefault(lemma, {'pos': {}, 'en': [], 'bn': [], 'forms': {}})
+        if not any(s.get('source') == 'Ortho' for s in entry['bn']):
+            entry['bn'].append({
+                'part': 'bn',
+                'meanings': [definition],
+                'source': 'Ortho',
+                'pos': 'unk',
+            })
+    for lemma, aliases in ortho_aliases.items():
+        lemma = spelling_key(lemma)
+        if lemma in entries:
+            entry_aliases = entries[lemma].setdefault('ortho_aliases', set())
+            entry_aliases.update(aliases)
+
     bases = _bases(entries, verb_forms)
     rows = []
     for lemma, entry in sorted(entries.items(), key=lambda item: item[0].lower()):
@@ -51,7 +124,10 @@ def merged_rows(conn, spelling_key, definition_pos, inflect, verb_forms):
                 base = bases[lemma, side]
                 senses.append({'part': f'{side}-base', 'lemma': base, 'senses': entries[base][side],
                                'certain': base in verb_forms.get(lemma, []), 'source': 'Merged', 'meanings': []})
-        rows.append((lemma, senses, entry['forms']))
+        forms = list(entry['forms'])
+        forms.extend(entry.get('ortho_aliases', set()))
+        forms = sorted(set(forms))
+        rows.append((lemma, senses, forms))
     return rows
 
 

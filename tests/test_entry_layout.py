@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 import entry_layout
 from entry_layout import EntryLayout, fix_spelling, format_origin, parse_bangla_definition, split_senses
+from tools.build_stardict import merge_ortho_definition, _clean_ortho_headword
 
 SHOILO = ('<p>শৈল [ śaila ] বি. পর্বত।</p><p>☐ বিণ. 1 শিলাসম্বন্ধীয়; 2 শিলাজাত।</p><p> [সং. শিলা + অ]।</p>'
           '<p>শৈলজ বিণ. পর্বতজাত।</p><p>শৈলজা বিণ. (স্ত্রী.) পর্বতে জাতা।</p><p>☐ বি. পার্বতী।</p>')
@@ -123,6 +124,22 @@ class TestBanglaEnglish(LayoutCase):
         self.assertTrue(body.startswith('<div><b>1</b> <b>form of নেওয়া: to take</b></div>'), body)
         self.assertIn('<i>তাকে নিয়ে – with them</i>', body)
         self.assertNotIn('about', body)
+
+
+class TestOrthoStarDictMerge(unittest.TestCase):
+    def test_clean_ortho_headword_removes_homograph_and_tags(self):
+        value = '<span class="homograph-sup">¹</span>ভাত'
+        self.assertEqual(_clean_ortho_headword(value), 'ভাত')
+
+    def test_merge_ortho_definition_preserves_existing_and_ortho_senses(self):
+        existing = '<div><b>cooked rice</b></div>'
+        ortho = '<div class="headword">ভাত</div><div class="meta">noun</div><div class="meanings">rice</div>'
+        merged = merge_ortho_definition(existing, ortho)
+        self.assertIn('cooked rice', merged)
+        self.assertIn('class="ortho-entry"', merged)
+        self.assertIn('noun', merged)
+        self.assertIn('rice', merged)
+        self.assertNotIn('<div class="headword">', merged)
 
 
 if __name__ == '__main__':
