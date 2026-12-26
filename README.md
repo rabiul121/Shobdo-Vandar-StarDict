@@ -103,6 +103,7 @@ python3 kindle_dictionary_builder.py
 | `python3 kindle_dictionary_builder.py -p "হিতৈষী"` | Previews one entry in the terminal |
 | `tools/build_on_mac.sh` | On a Mac: runs the tests, builds both dictionaries and checks them, as GitHub does before a release |
 | `python3 check_dictionaries.py` | Checks that common inflected words open the right entry in the finished files |
+| `python3 tools/build_stardict.py` | Exports the lexicon to StarDict (`.ifo`/`.dict`/`.idx`) for KOReader, Readest and other readers |
 
 <details>
 <summary><b>Windows</b></summary>
@@ -146,6 +147,29 @@ The project is also a worked example for anyone making a Kindle dictionary in an
 - **Releases:** merging a new version number in `version.json` makes GitHub Actions build the files, run the lookup check and publish the release with them. A failed lookup stops it. If the pull request already built the same version, those files are checked again and published, which saves several minutes.
 
 <p align="center"><img src="docs/assets/border.png" alt="" width="100%"></p>
+
+## StarDict dictionaries
+
+Besides the Kindle `.mobi` files, the repository contains StarDict versions for readers such as [KOReader](https://koreader.rocks/) and [Readest](https://readest.org/). They hold every headword entry, plus inflected forms as index aliases that resolve to the headword's definition (e.g. `ভাতের` opens the `ভাত` entry, `walked` opens the `walk` entry).
+
+| Folder | Dictionary | Headwords | Index entries |
+| :--- | :--- | ---: | ---: |
+| `stardict/en-bn/` | English → Bangla | 93,960 | 205,449 |
+| `stardict/bn-en/` | Bangla → English + Bangla | 88,481 | 3,846,579 |
+
+Each folder holds `shoddo_vandar_<dir>.ifo`, `.dict`, `.idx` (plus `.dict.dz` / `.idx.dz` gzip copies) for KOReader and other StarDict readers. The `.ifo` matches the standard StarDict 2.4.2 header; the `.idx` records are `word\0` + 4-byte big-endian offset + size.
+
+StarDict release assets:
+
+- [English → Bangla](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.7.1/Shobdo_Vandar_StarDict_EN-BN_v1.7.1.zip)
+- [Bangla → English + Bangla](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.7.1/Shobdo_Vandar_StarDict_BN-EN-BN_v1.7.1.zip)
+- [Combined package](https://github.com/rabiul121/Shobdo-Vandar-StarDict/releases/download/v1.7.1/Shobdo_Vandar_StarDict_v1.7.1.zip)
+
+To rebuild them from `lexicon.db` (built by `python3 kindle_dictionary_builder.py`):
+
+```bash
+python3 tools/build_stardict.py
+```
 
 ## Where the words come from
 

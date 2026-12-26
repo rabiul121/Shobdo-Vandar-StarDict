@@ -12,6 +12,7 @@ The words and lookup pages are the same as in v1.7.0. If you install it, delete 
 ### Changed
 - Much smaller files: Bangla is 13.8 MB instead of 32.6 MB, and English–Bangla is 13.9 MB instead of 19.3 MB. The old files carried a copy of their source that a Kindle never reads.
 - The dictionaries build in about half the time, and `tools/build_on_mac.sh` runs the tests, the build and the lookup check on a Mac.
+- Added StarDict 2.4.2 packages for KOReader and other e-book readers, with EN→BN and merged BN→EN+BN dictionaries plus inflected-form aliases.
 
 ### Fixed
 - Corrected the credits and licences of the word lists, and named the ones whose licence is not confirmed.

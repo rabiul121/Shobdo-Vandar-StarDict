@@ -19,6 +19,12 @@ Thumbs.db
 
 # Build artifacts
 /build/
+/dist/
+/release/
+*.sha256
+
+# Generated StarDict packages (published in GitHub Releases)
+/stardict/
 
 # Temporary installer files
 *.pkg
@@ -32,3 +38,6 @@ Thumbs.db
 
 # Amazon's compiler, from tools/get_kindlegen.sh
 /.kindlegen/
+
+# Ortho reference dictionary (the user's working copy)
+ortho/
